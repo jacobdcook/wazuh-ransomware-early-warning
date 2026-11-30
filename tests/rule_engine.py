@@ -13,6 +13,7 @@ RULES_XML = ROOT / "wazuh" / "rules" / "local_rules.xml"
 # §1.3 stock parent SID -> (providerName, eventID). None = any. 60001 uses channel.
 PARENT_SID = {
     "61603": ("Microsoft-Windows-Sysmon", "1"),
+    "91802": ("Microsoft-Windows-PowerShell", "4104"),
     "61605": ("Microsoft-Windows-Sysmon", "3"),
     "61609": ("Microsoft-Windows-Sysmon", "7"),
     "61612": ("Microsoft-Windows-Sysmon", "10"),

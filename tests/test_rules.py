@@ -180,7 +180,7 @@ def test_tc01_v3_powershell_wmi_missed_by_legacy_regex(rules, sample_events_by_t
     legacy = re.compile(LEGACY_100101_CMDLINE)
     current = next(r for r in rules if r.id == 100101)
     sibling = next(r for r in rules if r.id == 100122)
-    assert sibling.if_group == "windows_powershell"
+    assert sibling.if_sids == ["91802"]
     for event in v3:
         haystack = get_field(event, "win.eventdata.commandLine") or get_field(
             event, "win.eventdata.scriptBlockText"

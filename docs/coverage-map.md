@@ -7,7 +7,7 @@ Twelve primary Wazuh rules for ransomware early warning on a small Windows fleet
 | Rule ID | Technique | Name | SEV | Level | Source events (Wazuh parent) | Test case |
 |---|---|---|---|---|---|---|
 | 100100 | [T1003.001](https://attack.mitre.org/techniques/T1003/001/) | LSASS memory access | SEV-1 | 14 | Sysmon EID 10 (`61612`): `TargetImage` `\lsass.exe`, `GrantedAccess` `0x1010`, `0x1038`, `0x1fffff`, `0x143a` | TC-03 |
-| 100101 | [T1490](https://attack.mitre.org/techniques/T1490/) | Shadow copy deletion | SEV-1 | 14 | Sysmon EID 1 (`61603`): `vssadmin delete shadows`, `wmic shadowcopy delete`, `vssadmin resize shadowstorage`, `bcdedit /set {default} recoveryenabled no`, `wbadmin delete catalog`, plus PowerShell `Get-WmiObject`/`Get-CimInstance` `Win32_ShadowCopy` removal and `Delete()`. Sibling `100122` covers PowerShell 4104 `scriptBlockText` (`windows_powershell`) | TC-01 v1, v2, v3 |
+| 100101 | [T1490](https://attack.mitre.org/techniques/T1490/) | Shadow copy deletion | SEV-1 | 14 | Sysmon EID 1 (`61603`): `vssadmin delete shadows`, `wmic shadowcopy delete`, `vssadmin resize shadowstorage`, `bcdedit /set {default} recoveryenabled no`, `wbadmin delete catalog`, plus PowerShell `Get-WmiObject`/`Get-CimInstance` `Win32_ShadowCopy` removal and `Delete()`. Sibling `100122` covers PowerShell 4104 `scriptBlockText` (parent `91802`) | TC-01 v1, v2, v3 |
 | 100102 | [T1486](https://attack.mitre.org/techniques/T1486/) | Ransom note / encryption artifact written | SEV-1 | 15 (active response) | Sysmon EID 11 (`61613`): `TargetFilename` matching ransom-note names or double extensions (`.locked`, `.encrypted`, `.crypt`, `.enc`, `RANSOM_NOTE.txt`, `README_TO_DECRYPT`, `HOW_TO_RECOVER`, `DECRYPT_INSTRUCTIONS`) | TC-06 |
 | 100103 | [T1021.002](https://attack.mitre.org/techniques/T1021/002/) | SMB admin-share lateral movement | SEV-2 | 12 | Security 5140 (`60100` parent, `providerName` `Microsoft-Windows-Security-Auditing`): `ShareName` `\\*\ADMIN$` or `\\*\C$` from a non-loopback `IpAddress` | TC-04 |
 | 100104 | [T1569.002](https://attack.mitre.org/techniques/T1569/002/) | PsExec-style remote service execution | SEV-2 | 12 | System 7045 (`60001` parent, `providerName` `Service Control Manager`): `ServiceName` `PSEXESVC` or `ImagePath` `%SystemRoot%\PSEXESVC.exe` or an `ImagePath` under `\\ADMIN$\` | TC-04 |
@@ -16,7 +16,7 @@ Twelve primary Wazuh rules for ransomware early warning on a small Windows fleet
 | 100107 | [T1543.003](https://attack.mitre.org/techniques/T1543/003/) | Suspicious new service (non-PsExec) | SEV-2 | 12 | System 7045: `ImagePath` in `\Users\`, `\Temp\`, `\AppData\`, `\ProgramData\`, or containing `powershell`, `cmd.exe /c`, `rundll32`, `-enc` | TC-10 |
 | 100108 | [T1562.001](https://attack.mitre.org/techniques/T1562/001/) | Defender or logging disabled | SEV-2 | 13 | Sysmon EID 1: `Set-MpPreference -Disable*`, `Add-MpPreference -ExclusionPath`; Sysmon EID 13: `\Windows Defender\DisableAntiSpyware`, `\Real-Time Protection\DisableRealtimeMonitoring` set to 1; `auditpol /clear`, `Stop-Service -Name Sysmon` | TC-11 |
 | 100109 | [T1070.001](https://attack.mitre.org/techniques/T1070/001/) | Windows event log cleared | SEV-2 | 13 | Security 1102 (`60100` parent), System 104 (`60001` parent), Sysmon EID 1 `wevtutil cl` / `Clear-EventLog` | TC-02 |
-| 100110 | [T1059.001](https://attack.mitre.org/techniques/T1059/001/) | Encoded or obfuscated PowerShell | SEV-3 | 10 | Sysmon EID 1: `-enc`, `-e `, `-EncodedCommand`, `FromBase64String`, `-w hidden`, `-nop -ep bypass`; PowerShell/Operational 4104 (`91800` group `windows_powershell`) `ScriptBlockText` with the same markers | TC-05 |
+| 100110 | [T1059.001](https://attack.mitre.org/techniques/T1059/001/) | Encoded or obfuscated PowerShell | SEV-3 | 10 | Sysmon EID 1: `-enc`, `-e `, `-EncodedCommand`, `FromBase64String`, `-w hidden`, `-nop -ep bypass`; PowerShell/Operational 4104 (planned, not in the ruleset yet) `scriptBlockText` with the same markers | TC-05 |
 | 100111 | [T1105](https://attack.mitre.org/techniques/T1105/) | Download cradle / ingress tool transfer | SEV-3 | 10 | Sysmon EID 1: `Invoke-WebRequest`, `iwr `, `DownloadString`, `DownloadFile`, `Net.WebClient`, `certutil -urlcache`, `certutil.exe -urlcache -split -f`, `bitsadmin /transfer`, `curl.exe -o`, `Start-BitsTransfer` | TC-12 |
 
 Example support pair (not in the twelve): `100120` is a single Sysmon EID 11 write to a user document path (level 3). `100121` correlates 30 matches of `100120` in 60 seconds on the same `win.system.computer` and fires at level 15 so it can also trigger host isolation.
@@ -48,11 +48,11 @@ Parent IDs come from the stock Wazuh 4.x ruleset (`0595-win-sysmon_rules.xml`, `
 | Windows (any eventchannel JSON) | n/a | `60000` | Base decoder parent |
 | Security | 5140, 4698, 1102, others | `60100` | Admin shares, scheduled tasks, log cleared |
 | System | 7045, 104 | `60001` | New service, log cleared |
-| PowerShell/Operational | 4104 | group `windows_powershell` (`91800` family) | Use `<if_group>windows_powershell</if_group>`, not a hard-coded SID |
+| PowerShell/Operational | 4104 | `91802` (stock script block parent, under `91801`) | Use `<if_sid>91802</if_sid>`. Stock 4.12 has no `windows_powershell` group (its group is `powershell`) |
 
 ## Parent SID caveat
 
-Confirm every parent ID with `/var/ossec/bin/wazuh-logtest` on the Wazuh version that is actually deployed. Stock rule IDs drift between releases. If a custom rule never fires in lab, check that the decoded event still matches the parent SID (or `windows_powershell` group) before changing field regexes.
+Confirm every parent ID with `/var/ossec/bin/wazuh-logtest` on the Wazuh version that is actually deployed. Stock rule IDs drift between releases. If a custom rule never fires in lab, check that the decoded event still matches the parent SID  before changing field regexes.
 
 ## What each rule misses
 

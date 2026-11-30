@@ -37,7 +37,7 @@ sudo systemctl is-active wazuh-indexer
 sudo systemctl is-active wazuh-dashboard
 ```
 
-Clone or copy this repository onto the manager so the `cp` paths in later sections resolve. Parent stock rule IDs (`61603`, `61612`, `61613`, `61615`, `60100`, `60001`, group `windows_powershell`) must be confirmed with `wazuh-logtest` on the version that actually landed. They drift between 4.x releases.
+Clone or copy this repository onto the manager so the `cp` paths in later sections resolve. Parent stock rule IDs (`61603`, `61612`, `61613`, `61615`, `60100`, `60001`, `91802`) must be confirmed with `wazuh-logtest` on the version that actually landed. They drift between 4.x releases.
 
 ## Ports
 

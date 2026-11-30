@@ -30,7 +30,7 @@
 
   <!-- Sibling of 100101 for PowerShell/Operational 4104. Misses: the same renamed-binary and compiled-WMI cases as 100101 -->
   <rule id="100122" level="14">
-    <if_group>windows_powershell</if_group>
+    <if_sid>91802</if_sid>
     <field name="win.eventdata.scriptBlockText" type="pcre2">(?i)(?:Get-WmiObject\s+(?:-Class\s+)?Win32_ShadowCopy\s*\|\s*Remove-WmiObject|Get-CimInstance\s+(?:-Class(?:Name)?\s+)?Win32_ShadowCopy\s*\|\s*Remove-CimInstance|Win32_ShadowCopy[\s\S]{0,120}Delete\(\))</field>
     <description>Shadow copy deletion via PowerShell WMI/CIM (T1490 Inhibit System Recovery)</description>
     <mitre>

@@ -16,7 +16,7 @@ Out of scope: cloud SaaS telemetry, Linux auth.log (that is the sibling lab), an
 
 1. Each Windows agent ships four eventchannel blocks: `Microsoft-Windows-Sysmon/Operational`, `Microsoft-Windows-PowerShell/Operational`, `Security`, and `System`. The Security query keeps 4624, 4625, 4648, 4688, 4698, 4720, 4732, 5140, 5145, 1102 and drops 4634, 4658, 4663, 5156, 5158.
 2. Sysmon collects EID 1, 3, 7, 10, 11, 12, 13, 22 as in the bundled config. Agents enroll with `agent-auth` or the MSI `WAZUH_MANAGER` property.
-3. Custom rules live in [../../wazuh/rules/local_rules.xml](../../wazuh/rules/local_rules.xml). Parent SIDs (`61603`, `61612`, `61613`, `61615`, `60100`, `60001`, group `windows_powershell`) must be confirmed with `/var/ossec/bin/wazuh-logtest` on the deployed Wazuh version.
+3. Custom rules live in [../../wazuh/rules/local_rules.xml](../../wazuh/rules/local_rules.xml). Parent SIDs (`61603`, `61612`, `61613`, `61615`, `60100`, `60001`, `91802`) must be confirmed with `/var/ossec/bin/wazuh-logtest` on the deployed Wazuh version.
 4. Alert routing: level 12-15 is immediate notification; level 10-11 (`100110`, `100111`) is the daily triage queue. Level 15 (`100102`, `100121`) may isolate the agent.
 5. Manager disk is sized for 500 GB in this lab. Do not claim a production retention SLA. Keep alerts and archives until the next scheduled review (see cadence). Do not commit live archives to git.
 6. Time is UTC on manager and agents. Hostnames and the `RIVERBEND` domain in samples are fictitious.

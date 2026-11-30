@@ -51,7 +51,7 @@ A live Ubuntu 22.04 all-in-one manager plus four Windows agents would still need
 1. The 4.x installer (`wazuh-install.sh -a`) completes on 8 vCPU / 16 GB / 500 GB, and dashboard 1443 or 443 plus API 55000 answer from the analyst station.
 2. Ports 1514/tcp (events) and 1515/tcp (enrollment) accept the lab agents.
 3. `sudo cp wazuh/rules/local_rules.xml /var/ossec/etc/rules/local_rules.xml` and `systemctl restart wazuh-manager` load rules `100100`–`100111` and `100120`–`100122`.
-4. Stock parent SIDs on that Wazuh build still match [docs/coverage-map.md](docs/coverage-map.md) (`61603`, `61612`, `61613`, `61615`, `60100`, `60001`, group `windows_powershell`). Confirm with `/var/ossec/bin/wazuh-logtest`, including the smoke-test JSON in the install guide (expect `100101` level 14, not only parent `61603`).
+4. Stock parent SIDs on that Wazuh build still match [docs/coverage-map.md](docs/coverage-map.md) (`61603`, `61612`, `61613`, `61615`, `60100`, `60001`, `91802`). Confirm with `/var/ossec/bin/wazuh-logtest`, including the smoke-test JSON in the install guide (expect `100101` level 14, not only parent `61603`).
 5. Agent MSI install with `WAZUH_MANAGER` (and the `agent-auth` fallback) shows `WS-FIN-02`, `WS-OPS-07`, `SRV-FILE-01`, `SRV-DC-01` as Active.
 6. Pasting the four eventchannel `<localfile>` blocks from `wazuh/agent/ossec.conf.snippet.xml` delivers Sysmon/Operational, PowerShell/Operational, Security, and System events.
 7. `Deploy-Sysmon.ps1 -Verify` on Sysmon 15.x: service Running, config hash printed, `Get-WinEvent -LogName Microsoft-Windows-Sysmon/Operational -MaxEvents 5` returns events.
