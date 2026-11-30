@@ -26,7 +26,7 @@ PARENT_SID = {
     "60001": ("System", None),
 }
 CHANNEL_PARENTS = {"60001"}
-GROUP_PARENT = {"windows_powershell": ("Microsoft-Windows-PowerShell", "4104")}
+GROUP_PARENT = {"powershell": ("Microsoft-Windows-PowerShell", "4104")}
 PRIMARY_LO, PRIMARY_HI = 100100, 100111
 
 
