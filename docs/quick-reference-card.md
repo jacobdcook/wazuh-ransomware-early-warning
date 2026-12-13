@@ -47,7 +47,7 @@ SEV-3 (level 10-11, daily queue, no page):
 | 100110 | 10 | Encoded / obfuscated PowerShell |
 | 100111 | 10 | Download cradle / ingress |
 
-Support (not in the twelve): `100120` mass-write parent (level 3); `100121` burst (level 15, isolates).
+Support (not in the twelve): `100120` mass-write parent (level 3); `100121` burst (level 15, isolates); `100123`-`100126` NemesIIS on IIS servers (`100125`, level 14: page compile then command within 60 s).
 
 ## Known-benign (TC-07, must be zero alerts)
 

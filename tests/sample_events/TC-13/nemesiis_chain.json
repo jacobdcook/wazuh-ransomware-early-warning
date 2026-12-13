@@ -1,0 +1,106 @@
+[
+  {
+    "timestamp": "2026-12-12T03:10:00.000+0000",
+    "win": {
+      "system": {
+        "eventID": "1",
+        "providerName": "Microsoft-Windows-Sysmon",
+        "channel": "Microsoft-Windows-Sysmon/Operational",
+        "computer": "SRV-WEB-01",
+        "severityValue": "INFORMATION"
+      },
+      "eventdata": {
+        "image": "C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\vbc.exe",
+        "commandLine": "\"C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\vbc.exe\" /noconfig @\"C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\Temporary ASP.NET Files\\root\\a1b2c3d4\\e5f6a7b8\\x1y2z3.cmdline\"",
+        "parentImage": "C:\\Windows\\System32\\inetsrv\\w3wp.exe",
+        "user": "IIS APPPOOL\\DefaultAppPool"
+      }
+    },
+    "expect": {
+      "rule_id": null
+    }
+  },
+  {
+    "timestamp": "2026-12-12T03:10:02.000+0000",
+    "win": {
+      "system": {
+        "eventID": "1",
+        "providerName": "Microsoft-Windows-Sysmon",
+        "channel": "Microsoft-Windows-Sysmon/Operational",
+        "computer": "SRV-WEB-01",
+        "severityValue": "INFORMATION"
+      },
+      "eventdata": {
+        "image": "C:\\Windows\\System32\\cmd.exe",
+        "commandLine": "\"C:\\Windows\\System32\\cmd.exe\" /c whoami > C:\\Windows\\TEMP\\o_a1b2c3.txt 2>&1",
+        "parentImage": "C:\\Windows\\System32\\inetsrv\\w3wp.exe",
+        "user": "IIS APPPOOL\\DefaultAppPool"
+      }
+    },
+    "expect": {
+      "rule_id": 100124
+    }
+  },
+  {
+    "timestamp": "2026-12-12T03:10:20.000+0000",
+    "win": {
+      "system": {
+        "eventID": "1",
+        "providerName": "Microsoft-Windows-Sysmon",
+        "channel": "Microsoft-Windows-Sysmon/Operational",
+        "computer": "SRV-WEB-01",
+        "severityValue": "INFORMATION"
+      },
+      "eventdata": {
+        "image": "C:\\Windows\\System32\\HOSTNAME.EXE",
+        "commandLine": "hostname",
+        "parentImage": "C:\\Windows\\System32\\inetsrv\\w3wp.exe",
+        "user": "IIS APPPOOL\\DefaultAppPool"
+      }
+    },
+    "expect": {
+      "rule_id": 100124
+    }
+  },
+  {
+    "timestamp": "2026-12-12T03:25:00.000+0000",
+    "win": {
+      "system": {
+        "eventID": "1",
+        "providerName": "Microsoft-Windows-Sysmon",
+        "channel": "Microsoft-Windows-Sysmon/Operational",
+        "computer": "SRV-WEB-01",
+        "severityValue": "INFORMATION"
+      },
+      "eventdata": {
+        "image": "C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\MSBuild.exe",
+        "commandLine": "MSBuild.exe /nologo /v:q /nr:false /m:1 \"C:\\ProgramData\\DeviceHealth_0a1b2c3d4e\\project.xml\"",
+        "parentImage": "C:\\Windows\\System32\\svchost.exe",
+        "user": "NT AUTHORITY\\SYSTEM"
+      }
+    },
+    "expect": {
+      "rule_id": 100126
+    }
+  },
+  {
+    "timestamp": "2026-12-12T03:27:00.000+0000",
+    "win": {
+      "system": {
+        "eventID": "11",
+        "providerName": "Microsoft-Windows-Sysmon",
+        "channel": "Microsoft-Windows-Sysmon/Operational",
+        "computer": "SRV-WEB-01",
+        "severityValue": "INFORMATION"
+      },
+      "eventdata": {
+        "image": "C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\MSBuild.exe",
+        "targetFilename": "D:\\SQLData\\orders.mdf.sorry",
+        "user": "NT AUTHORITY\\SYSTEM"
+      }
+    },
+    "expect": {
+      "rule_id": 100102
+    }
+  }
+]

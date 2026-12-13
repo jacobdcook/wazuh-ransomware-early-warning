@@ -42,7 +42,7 @@
   <!-- Misses: encryption that keeps original filenames and extensions; ransom notes with custom names not in the listed set -->
   <rule id="100102" level="15">
     <if_sid>61613</if_sid>
-    <field name="win.eventdata.targetFilename" type="pcre2">(?i)(RANSOM_NOTE\.txt|README_TO_DECRYPT|HOW_TO_RECOVER|DECRYPT_INSTRUCTIONS|\.(locked|encrypted|crypt|enc)$)</field>
+    <field name="win.eventdata.targetFilename" type="pcre2">(?i)(RANSOM_NOTE\.txt|README_TO_DECRYPT|HOW_TO_RECOVER|DECRYPT_INSTRUCTIONS|\.(locked|encrypted|crypt|enc|sorry)$)</field>
     <description>Ransom note or encryption artifact written (T1486 Data Encrypted for Impact)</description>
     <mitre>
       <id>T1486</id>
@@ -178,6 +178,55 @@
       <id>T1486</id>
     </mitre>
     <group>ransomware,sev1,</group>
+  </rule>
+
+  <!-- Support for 100125, not an alert: ASP.NET also compiles pages after a deploy, recycle, or first request. Misses: compiles by csc.exe or inside an already compiled page -->
+  <rule id="100123" level="3">
+    <if_sid>61603</if_sid>
+    <field name="win.eventdata.parentImage" type="pcre2">(?i)\\(System32|SysWOW64)\\inetsrv\\w3wp\.exe$</field>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\vbc\.exe$</field>
+    <description>IIS worker started the VB compiler (support for NemesIIS CVE-2026-142748 correlation)</description>
+    <mitre>
+      <id>T1027.004</id>
+    </mitre>
+    <group>ransomware,</group>
+  </rule>
+
+  <!-- Misses: payloads that stay in memory inside w3wp.exe and never start a process; renamed tools; grandchildren of w3wp.exe -->
+  <rule id="100124" level="12">
+    <if_sid>61603</if_sid>
+    <field name="win.eventdata.parentImage" type="pcre2">(?i)\\(System32|SysWOW64)\\inetsrv\\w3wp\.exe$</field>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\(cmd|powershell|pwsh|wscript|cscript|mshta|rundll32|certutil|bitsadmin|curl|whoami|hostname|ipconfig|tasklist|netstat|net1?|route|findstr|reg|schtasks)\.exe$</field>
+    <description>IIS worker started a shell or recon tool (T1190 Exploit Public-Facing Application)</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>ransomware,sev2,</group>
+  </rule>
+
+  <!-- Misses: more than 60 seconds between compile and command; everything 100124 misses -->
+  <rule id="100125" level="14" timeframe="60">
+    <if_sid>100124</if_sid>
+    <if_matched_sid>100123</if_matched_sid>
+    <same_field>win.system.computer</same_field>
+    <description>IIS worker compiled a page, then ran a command within 60 seconds (T1190, likely NemesIIS CVE-2026-142748)</description>
+    <mitre>
+      <id>T1190</id>
+      <id>T1027.004</id>
+    </mitre>
+    <group>ransomware,sev1,</group>
+  </rule>
+
+  <!-- Misses: a renamed MSBuild.exe; project files in other folders; projects found by working directory instead of a full path -->
+  <rule id="100126" level="12">
+    <if_sid>61603</if_sid>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\MSBuild\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)[A-Z]:\\(ProgramData|Windows\\Temp|Users\\Public)\\</field>
+    <description>MSBuild ran a project from a staging folder (T1127.001 Trusted Developer Utilities: MSBuild)</description>
+    <mitre>
+      <id>T1127.001</id>
+    </mitre>
+    <group>ransomware,sev2,</group>
   </rule>
 
 </group>

@@ -1,0 +1,86 @@
+[
+  {
+    "timestamp": "2026-12-12T13:00:00.000+0000",
+    "win": {
+      "system": {
+        "eventID": "1",
+        "providerName": "Microsoft-Windows-Sysmon",
+        "channel": "Microsoft-Windows-Sysmon/Operational",
+        "computer": "SRV-WEB-02",
+        "severityValue": "INFORMATION"
+      },
+      "eventdata": {
+        "image": "C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\vbc.exe",
+        "commandLine": "\"C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\vbc.exe\" /noconfig @\"C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\Temporary ASP.NET Files\\intranet\\11aa22bb\\33cc44dd\\k9l8m7.cmdline\"",
+        "parentImage": "C:\\Windows\\System32\\inetsrv\\w3wp.exe",
+        "user": "IIS APPPOOL\\DefaultAppPool"
+      }
+    },
+    "expect": {
+      "rule_id": null
+    }
+  },
+  {
+    "timestamp": "2026-12-12T13:05:00.000+0000",
+    "win": {
+      "system": {
+        "eventID": "1",
+        "providerName": "Microsoft-Windows-Sysmon",
+        "channel": "Microsoft-Windows-Sysmon/Operational",
+        "computer": "SRV-WEB-02",
+        "severityValue": "INFORMATION"
+      },
+      "eventdata": {
+        "image": "C:\\Windows\\System32\\WerFault.exe",
+        "commandLine": "C:\\Windows\\System32\\WerFault.exe -u -p 4120 -s 900",
+        "parentImage": "C:\\Windows\\System32\\inetsrv\\w3wp.exe",
+        "user": "IIS APPPOOL\\DefaultAppPool"
+      }
+    },
+    "expect": {
+      "rule_id": null
+    }
+  },
+  {
+    "timestamp": "2026-12-12T13:10:00.000+0000",
+    "win": {
+      "system": {
+        "eventID": "1",
+        "providerName": "Microsoft-Windows-Sysmon",
+        "channel": "Microsoft-Windows-Sysmon/Operational",
+        "computer": "SRV-WEB-02",
+        "severityValue": "INFORMATION"
+      },
+      "eventdata": {
+        "image": "C:\\Windows\\System32\\cmd.exe",
+        "commandLine": "cmd.exe /c hostname",
+        "parentImage": "C:\\Windows\\explorer.exe",
+        "user": "RIVERBEND\\webadmin"
+      }
+    },
+    "expect": {
+      "rule_id": null
+    }
+  },
+  {
+    "timestamp": "2026-12-12T13:15:00.000+0000",
+    "win": {
+      "system": {
+        "eventID": "1",
+        "providerName": "Microsoft-Windows-Sysmon",
+        "channel": "Microsoft-Windows-Sysmon/Operational",
+        "computer": "WS-OPS-07",
+        "severityValue": "INFORMATION"
+      },
+      "eventdata": {
+        "image": "C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\MSBuild\\Current\\Bin\\MSBuild.exe",
+        "commandLine": "MSBuild.exe /m \"C:\\src\\intranet\\intranet.sln\"",
+        "parentImage": "C:\\Windows\\System32\\cmd.exe",
+        "user": "RIVERBEND\\jdoe"
+      }
+    },
+    "expect": {
+      "rule_id": null
+    }
+  }
+]

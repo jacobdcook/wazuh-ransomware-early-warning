@@ -167,6 +167,7 @@
         <TargetFilename condition="end with">.encrypted</TargetFilename>
         <TargetFilename condition="end with">.crypt</TargetFilename>
         <TargetFilename condition="end with">.enc</TargetFilename>
+        <TargetFilename condition="end with">.sorry</TargetFilename>
         <TargetFilename condition="end with">\ntds.dit</TargetFilename>
         <TargetFilename condition="contains">\System Volume Information\</TargetFilename>
         <TargetFilename condition="contains">\Documents\</TargetFilename>

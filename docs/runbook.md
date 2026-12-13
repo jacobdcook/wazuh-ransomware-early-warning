@@ -14,7 +14,7 @@ rule.id:(100100 OR 100101 OR 100102 OR 100121)
 rule.groups:ransomware AND rule.level:[10 TO 11]
 ```
 
-Rule IDs this step cares about: `100100` (LSASS), `100101`/`100122` (shadow copy), `100102`/`100121` (encryption / mass write), `100103`-`100109` (SEV-2 page), `100110`/`100111` (SEV-3 queue).
+Rule IDs this step cares about: `100100` (LSASS), `100101`/`100122` (shadow copy), `100102`/`100121` (encryption / mass write), `100103`-`100109` (SEV-2 page), `100110`/`100111` (SEV-3 queue), `100124`-`100126` (NemesIIS chain on IIS servers; treat `100125` as page-now).
 
 1. `[On-call Analyst]` opens Threat Hunting with `rule.groups:ransomware AND rule.level >= 12`. Treat `100100`, `100101`, `100102`, and `100121` as page-now. Park `rule.id:(100110 OR 100111)` on the daily queue.
 2. Record `agent.name`, `data.win.system.computer`, `rule.id`, `rule.level`, `@timestamp` (UTC), and `data.win.eventdata.user` if present. Lab names: `WS-FIN-02`, `WS-OPS-07`, `SRV-FILE-01`, `SRV-DC-01`.
@@ -138,10 +138,10 @@ Owner: `[On-call Analyst]` drafts. `[Operations Manager]` tracks actions. `[Back
 Wazuh dashboard filters (export this search; it is the evidence set):
 
 ```
-rule.groups:ransomware AND rule.id:(100100 OR 100101 OR 100102 OR 100103 OR 100104 OR 100105 OR 100106 OR 100107 OR 100108 OR 100109 OR 100110 OR 100111 OR 100120 OR 100121 OR 100122)
+rule.groups:ransomware AND rule.id:(100100 OR 100101 OR 100102 OR 100103 OR 100104 OR 100105 OR 100106 OR 100107 OR 100108 OR 100109 OR 100110 OR 100111 OR 100120 OR 100121 OR 100122 OR 100123 OR 100124 OR 100125 OR 100126)
 ```
 
-Rule IDs that must be accounted for: every primary ID `100100`-`100111` either fired, or has an honest miss bullet in [coverage-map.md](coverage-map.md). Support `100120`-`100122` are extra.
+Rule IDs that must be accounted for: every primary ID `100100`-`100111` either fired, or has an honest miss bullet in [coverage-map.md](coverage-map.md). Support `100120`-`100126` are extra.
 
 1. `[On-call Analyst]` exports the filter above and diffs it against [../docs/test-plan.md](test-plan.md) acceptance bars (12/12 in the designed chain, TC-07 = 0, isolation ≤ 60 s, rollback restores connectivity).
 2. `[Operations Manager]` opens a detection change if a true positive missed a rule or a false positive hit TC-07-class activity. Follow [policies/detection-rule-change-standard.md](policies/detection-rule-change-standard.md): sample event, pytest, coverage-map bullet.

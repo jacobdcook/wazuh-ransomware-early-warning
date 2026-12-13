@@ -148,6 +148,27 @@ def evaluate_frequency(events: list, rules: list[Rule] | None = None) -> list[Ru
     return fired
 
 
+def evaluate_sequence(events: list, rules: list[Rule] | None = None) -> list[Rule]:
+    """Rules that need an earlier if_matched_sid hit, then their if_sid custom parent, on the same_field value."""
+    rules = rules if rules is not None else parse_rules()
+    by_id = {r.id: r for r in rules}
+    fired: list[Rule] = []
+    for rule in rules:
+        first = by_id.get(rule.if_matched_sid or 0)
+        second = by_id.get(int(rule.if_sids[0])) if rule.if_sids else None
+        if first is None or second is None or rule.frequency:
+            continue
+        key = rule.same_field or ""
+        if any(
+            0 <= _event_time(b) - _event_time(a) <= rule.timeframe
+            and get_field(a, key) == get_field(b, key)
+            for a in events if match(first, a)
+            for b in events if match(second, b)
+        ):
+            fired.append(rule)
+    return fired
+
+
 def _event_time(ev: dict) -> float:
     raw = ev.get("timestamp")
     if raw is None:

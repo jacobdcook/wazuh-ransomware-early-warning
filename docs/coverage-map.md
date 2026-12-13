@@ -1,6 +1,6 @@
 # Coverage map
 
-Twelve primary Wazuh rules for ransomware early warning on a small Windows fleet. Rule IDs are fixed. Support rules `100120`–`100129` (level 0–3) may exist as frequency parents and are not counted in the twelve.
+Twelve primary Wazuh rules for ransomware early warning on a small Windows fleet. Rule IDs are fixed. Support rules use `100120`–`100129` and are not counted in the twelve.
 
 ## Primary rules
 
@@ -8,7 +8,7 @@ Twelve primary Wazuh rules for ransomware early warning on a small Windows fleet
 |---|---|---|---|---|---|---|
 | 100100 | [T1003.001](https://attack.mitre.org/techniques/T1003/001/) | LSASS memory access | SEV-1 | 14 | Sysmon EID 10 (`61612`): `TargetImage` `\lsass.exe`, `GrantedAccess` `0x1010`, `0x1038`, `0x1fffff`, `0x143a` | TC-03 |
 | 100101 | [T1490](https://attack.mitre.org/techniques/T1490/) | Shadow copy deletion | SEV-1 | 14 | Sysmon EID 1 (`61603`): `vssadmin delete shadows`, `wmic shadowcopy delete`, `vssadmin resize shadowstorage`, `bcdedit /set {default} recoveryenabled no`, `wbadmin delete catalog`, plus PowerShell `Get-WmiObject`/`Get-CimInstance` `Win32_ShadowCopy` removal and `Delete()`. Sibling `100122` covers PowerShell 4104 `scriptBlockText` (parent `91802`) | TC-01 v1, v2, v3 |
-| 100102 | [T1486](https://attack.mitre.org/techniques/T1486/) | Ransom note / encryption artifact written | SEV-1 | 15 (active response) | Sysmon EID 11 (`61613`): `TargetFilename` matching ransom-note names or double extensions (`.locked`, `.encrypted`, `.crypt`, `.enc`, `RANSOM_NOTE.txt`, `README_TO_DECRYPT`, `HOW_TO_RECOVER`, `DECRYPT_INSTRUCTIONS`) | TC-06 |
+| 100102 | [T1486](https://attack.mitre.org/techniques/T1486/) | Ransom note / encryption artifact written | SEV-1 | 15 (active response) | Sysmon EID 11 (`61613`): `TargetFilename` matching ransom-note names or double extensions (`.locked`, `.encrypted`, `.crypt`, `.enc`, `.sorry`, `RANSOM_NOTE.txt`, `README_TO_DECRYPT`, `HOW_TO_RECOVER`, `DECRYPT_INSTRUCTIONS`) | TC-06 |
 | 100103 | [T1021.002](https://attack.mitre.org/techniques/T1021/002/) | SMB admin-share lateral movement | SEV-2 | 12 | Security 5140 (`60100` parent, `providerName` `Microsoft-Windows-Security-Auditing`): `ShareName` `\\*\ADMIN$` or `\\*\C$` from a non-loopback `IpAddress` | TC-04 |
 | 100104 | [T1569.002](https://attack.mitre.org/techniques/T1569/002/) | PsExec-style remote service execution | SEV-2 | 12 | System 7045 (`60001` parent, `providerName` `Service Control Manager`): `ServiceName` `PSEXESVC` or `ImagePath` `%SystemRoot%\PSEXESVC.exe` or an `ImagePath` under `\\ADMIN$\` | TC-04 |
 | 100105 | [T1547.001](https://attack.mitre.org/techniques/T1547/001/) | Registry run-key persistence | SEV-2 | 12 | Sysmon EID 13 (`61615`): `TargetObject` `\CurrentVersion\Run\` or `\RunOnce\`, `Details` pointing at `\Users\`, `\Temp\`, `\AppData\`, `\ProgramData\` or a script host | TC-08 |
@@ -20,6 +20,19 @@ Twelve primary Wazuh rules for ransomware early warning on a small Windows fleet
 | 100111 | [T1105](https://attack.mitre.org/techniques/T1105/) | Download cradle / ingress tool transfer | SEV-3 | 10 | Sysmon EID 1: `Invoke-WebRequest`, `iwr `, `DownloadString`, `DownloadFile`, `Net.WebClient`, `certutil -urlcache`, `certutil.exe -urlcache -split -f`, `bitsadmin /transfer`, `curl.exe -o`, `Start-BitsTransfer` | TC-12 |
 
 Example support pair (not in the twelve): `100120` is a single Sysmon EID 11 write to a user document path (level 3). `100121` correlates 30 matches of `100120` in 60 seconds on the same `win.system.computer` and fires at level 15 so it can also trigger host isolation.
+
+## NemesIIS add-on (CVE-2026-142748)
+
+NemesIIS is an unauthenticated code-injection flaw in ASP.NET on .NET Framework, patched 2026-12-08 and added to the CISA KEV (Known Exploited Vulnerabilities) catalog on 2026-12-09. Huntress reported [ransomware after exploitation](https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet) on 2026-12-12. These support rules cover the IIS server side of that chain. Samples: `tests/sample_events/TC-13/` (no Atomic case).
+
+| Rule ID | Technique | Level | Logic (all Sysmon EID 1, parent `61603`) |
+|---|---|---|---|
+| 100123 | T1027.004 | 3 | `inetsrv\w3wp.exe` starts `vbc.exe`. Recorded, not paged |
+| 100124 | T1190 | 12 | `inetsrv\w3wp.exe` starts a shell, script host, download tool, or recon tool |
+| 100125 | T1190, T1027.004 | 14 | `100124` within 60 seconds after `100123` on the same `win.system.computer` |
+| 100126 | T1127.001 | 12 | `MSBuild.exe` with a path under `\ProgramData\`, `\Windows\Temp\`, or `\Users\Public\` on its command line |
+
+The last step of the reported chain, files renamed to `.sorry`, is covered by `100102`, which isolates the host.
 
 ## SEV to Wazuh level
 
@@ -68,6 +81,11 @@ Confirm every parent ID with `/var/ossec/bin/wazuh-logtest` on the Wazuh version
 - **100109** misses `.NET EventLog.Clear` from a compiled binary, `wevtutil` with unusual quoting or a copied binary name, and Security 1100 (event log service shutdown).
 - **100110** misses obfuscation that never uses `-enc` / `-EncodedCommand` / `FromBase64String` / `-w hidden` / `-nop -ep bypass` (token splitting, GZip+IEX, many Invoke-Obfuscation variants). Script blocks that never land in 4104 with those markers are silent.
 - **100111** misses `Invoke-RestMethod`, browser-driven downloads, `certutil -decode` of a local file, and split-process transfers (download in one PID, write in another).
+
+- **100123** is not proof of an attack: ASP.NET also compiles pages after a deployment, an app pool recycle, or a first request. It misses pages compiled by `csc.exe`.
+- **100124** misses payloads that stay in memory inside `w3wp.exe` and never start a process, renamed tools, and tools started by a child of the worker. A web application that legitimately shells out will fire it; exclude that exact command line after the application owner confirms it.
+- **100125** misses a command that runs more than 60 seconds after the compile, plus everything `100124` misses. The lone `100124` page still fires in the slow case.
+- **100126** misses a renamed `MSBuild.exe`, other staging folders, and a project found by working directory. Build servers that keep workspaces under `C:\ProgramData\` (Jenkins does by default) will fire it; exclude that workspace path on those hosts only.
 
 ## Active response
 
